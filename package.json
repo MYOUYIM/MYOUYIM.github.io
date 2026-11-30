@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
-    "@capacitor/android": "^8.6.3"
+    "@capacitor/android": "^8.6.3",
+    "typescript": "^5.9.3"
   }
 }
