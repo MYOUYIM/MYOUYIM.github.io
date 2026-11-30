@@ -1,0 +1,18 @@
+{
+  "name": "myouyim-blog-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MYOUYIM Blog Android app build",
+  "scripts": {
+    "build": "jekyll build --destination _site",
+    "cap:sync": "npx cap sync android",
+    "android:build": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/android": "^8.6.3"
+  }
+}
