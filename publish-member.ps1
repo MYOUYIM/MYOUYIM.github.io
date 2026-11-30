@@ -77,6 +77,7 @@ $Token = [guid]::NewGuid().ToString("N")
 $AccessDir = Join-Path $RepoPath "access"
 $TempDir = Join-Path $env:TEMP "member-build-$Token"
 $OutputFile = Join-Path $AccessDir "$Token.html"
+$RelativeOutput = "access/$Token.html"
 
 New-Item -ItemType Directory -Force $AccessDir | Out-Null
 New-Item -ItemType Directory -Force $TempDir | Out-Null
@@ -123,7 +124,7 @@ try {
     }
 
     # 10. 仅暂存本次加密文件
-    git -C $RepoPath add -- "access/$Token.html"
+    git -C $RepoPath add -- $RelativeOutput
 
     if ($LASTEXITCODE -ne 0) {
         throw "Git 暂存失败。"
@@ -131,10 +132,10 @@ try {
 
     # 11. 显示发布预览
     Write-Host "`n=== 发布预览 ===" -ForegroundColor Cyan
-    Write-Host "文件：access/$Token.html"
+    Write-Host "文件：$RelativeOutput"
     Write-Host "大小：$((Get-Item $OutputFile).Length) bytes"
     Write-Host "访问地址："
-    Write-Host "https://myouyim.github.io/access/$Token.html"
+    Write-Host "https://myouyim.github.io/$RelativeOutput"
 
     Write-Host "`n=== 本次暂存文件 ===" -ForegroundColor Cyan
     git -C $RepoPath diff --cached --name-only
@@ -146,13 +147,19 @@ try {
     Write-Host "请检查暂存区，确认无误后再手动 Commit / Push。"
 }
 catch {
+    # 12. 修复：异常时只撤销本次随机文件的暂存
     if (Test-Path -LiteralPath $OutputFile) {
-        Remove-Item -LiteralPath $OutputFile -Force
+        git -C $RepoPath restore --staged -- $RelativeOutput `
+            2>$null
+
+        Remove-Item -LiteralPath $OutputFile -Force `
+            -ErrorAction SilentlyContinue
     }
 
     Stop-WithError $_.Exception.Message
 }
 finally {
+    # 13. 清理临时目录
     if (Test-Path -LiteralPath $TempDir) {
         Remove-Item -LiteralPath $TempDir -Recurse -Force `
             -ErrorAction SilentlyContinue
