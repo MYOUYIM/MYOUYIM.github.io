@@ -38,3 +38,25 @@ members-private.*
 Thumbs.db
 .idea/
 .vscode/
+
+# ==============================
+# Node / Capacitor dependencies
+# ==============================
+node_modules/
+
+# ==============================
+# Jekyll generated website
+# ==============================
+_site/
+
+# ==============================
+# Capacitor generated files
+# ==============================
+.capacitor/
+android/
+
+# ==============================
+# Android build cache
+# ==============================
+.gradle/
+build/
